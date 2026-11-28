@@ -99,7 +99,7 @@ router.get('/events', authenticateToken, async (req, res) => {
 });
 
 // 2b. ORGANIZE / CREATE NEW EVENT
-router.post('/events', authenticateToken, async (req, res) => {
+router.post('/events', authenticateToken, requireRole(['organizer']), async (req, res) => {
   try {
     const name = String(req.body.name || '').trim();
     const venue = String(req.body.venue || '').trim();
@@ -144,7 +144,7 @@ router.post('/events', authenticateToken, async (req, res) => {
 });
 
 // 2c. TOGGLE EVENT ACTIVE / PASSIVE STATUS
-router.post('/events/:eventId/status', authenticateToken, async (req, res) => {
+router.post('/events/:eventId/status', authenticateToken, requireRole(['organizer']), async (req, res) => {
   try {
     const status = req.body.status === 'passive' ? 'passive' : 'active';
     const updated = await updateEventStatus(req.params.eventId, status);
@@ -159,7 +159,7 @@ router.post('/events/:eventId/status', authenticateToken, async (req, res) => {
 });
 
 // 3. GENERATE SCANNABLE EVENT QR TOKEN
-router.post('/events/:eventId/qr', authenticateToken, async (req, res) => {
+router.post('/events/:eventId/qr', authenticateToken, requireRole(['organizer']), async (req, res) => {
   try {
     const event = await getEvent(req.params.eventId);
     if (!event) {
